@@ -5,6 +5,7 @@
   <title>Traffic Collision Hotspots In Toronto</title>
   <link href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.0/dist/maplibre-gl.css" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.0/dist/maplibre-gl.js"></script>
+  <script src="https://unpkg.com/pmtiles@3.2.0/dist/pmtiles.js"></script>
   <style>
   body { margin: 0; }
   #map { position: absolute; inset: 0; }
@@ -12,9 +13,6 @@
 </head>
 <body>
   <div id="map"></div>
-  <!-- making the time slider. learned how to make range slider in html/css from https://www.w3schools.com/howto/howto_js_rangeslider.asp   -->
- 
-      
   <script>
     //this is just pasted from the maplibre PMtiles source and protocol document
     const protocol = new pmtiles.Protocol();
