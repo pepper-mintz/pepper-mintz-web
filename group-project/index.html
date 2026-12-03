@@ -29,6 +29,48 @@
        map.addSource('collisions', {
          type: 'vector',
          url: `pmtiles://${PMTILES_URL}`});
+       //adapted from maplibre heatmap document
+       map.addLayer({
+         'id': 'collision-heatmap',
+         'type': 'heatmap',
+         'source': 'collisions',
+         'source-layer': 'collisions',
+         'paint': {
+           // Increase the heatmap weight based on frequency and property magnitude
+           'heatmap-weight': 1,
+             //from what i understand theyre using magnitude to weight the contribution of each earthquake. 
+             //we just wnat collisionf frequency so every collision counts the same. subject to change.
+              
+                'heatmap-intensity': 1,
+                // Color ramp for heatmap.  Domain is 0 (low) to 1 (high).
+                // Begin color ramp at 0-stop with a 0-transparency color
+                // to create a blur-like effect.
+                'heatmap-color': [
+                    'interpolate',
+                    ['linear'],
+                    ['heatmap-density'],
+                    0,
+                    'rgba(33,102,172,0)',
+                    0.2,
+                    'rgb(103,169,207)',
+                    0.4,
+                    'rgb(209,229,240)',
+                    0.6,
+                    'rgb(253,219,199)',
+                    0.8,
+                    'rgb(239,138,98)',
+                    1,
+                    'rgb(178,24,43)'
+                ],
+            //just setting this arbitrary to 15 right now
+                'heatmap-radius': 10,
+                  
+                // Transition from heatmap to circle layer by zoom level
+                'heatmap-opacity': .75
+            }
+        }
+    );
+
 
        //adapted from my explab 2, source-layer is from maplibre pmtile doc
        map.addLayer({
@@ -36,6 +78,7 @@
           type: 'circle',
           source: 'collisions',
          'source-layer': 'collisions',
+         layout: {visibility: 'none'},
          paint: {
            'circle-radius': 3,
           'circle-color': '#F0A15B', 
