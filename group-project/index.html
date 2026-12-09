@@ -24,6 +24,24 @@
       center: [-79.38, 43.70],
       zoom: 10
     });
+    //onEachCollision adapted from onEachTree from filtering maplibre. setHTML from EL1
+    
+    function onEachCollision(e) {
+        // tree holds that feature's attributes, such as TAXA.
+        const collision = e.features[0].properties;
+        // Does this tree have a TAXA (its scientific name)? If it does not, no popup opens.
+      const popup = new maplibregl.Popup();
+      popup.setLngLat(e.lngLat);
+      popup.setHTML(
+        `<b>Year: </b>${collision.OCC_YEAR} <br>
+          <b>Hour: </b>${collision.OCC_HOUR} <br>
+          <b>Day: </b>${collision.OCC_DOW} <br>
+          <b>Severity: </b>${collision.severity} <br>
+          <b>Modes: </b>${collision.OCC_modes}`);
+      popup.addTo(map);
+    }
+      
+  
      map.on('load', function (){
        //adding collision data, adapted from the source lines from the aforementioned pmtile maplibre doc
        map.addSource('collisions', {
@@ -64,10 +82,10 @@
            // adapted from my ubc filtering trees
            'heatmap-radius': 
              ['interpolate',
-              ['exponential', 2],
+              ['linear'],
               ['zoom'],
               10, 5,
-              15, 160],
+              15, 10],
            
                   
                 // Transition from heatmap to circle layer by zoom level
@@ -88,6 +106,8 @@
            'circle-radius': 3,
           'circle-color': '#F0A15B', 
            'circle-opacity': .7}});
+       //click listener from filtering maplibre
+       map.on('click', 'collision-pointdata', onEachCollision);
          
      }); // close map.on
    
