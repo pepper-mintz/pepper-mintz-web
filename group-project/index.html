@@ -38,13 +38,12 @@
          'paint': {
            // Increase the heatmap weight based on frequency and property magnitude
            'heatmap-weight': 1,
-             //from what i understand theyre using magnitude to weight the contribution of each earthquake. 
-             //we just wnat collisionf frequency so every collision counts the same. subject to change.
-              
-                'heatmap-intensity': 1,
-                // Color ramp for heatmap.  Domain is 0 (low) to 1 (high).
-                // Begin color ramp at 0-stop with a 0-transparency color
-                // to create a blur-like effect.
+           //from what i understand theyre using magnitude to weight the contribution of each earthquake. 
+           //we just wnat collisionf frequency so every collision counts the same. subject to change.
+           'heatmap-intensity': 1,
+           // Color ramp for heatmap.  Domain is 0 (low) to 1 (high).
+           // Begin color ramp at 0-stop with a 0-transparency color
+           // to create a blur-like effect.
                 'heatmap-color': [
                     'interpolate',
                     ['linear'],
@@ -62,8 +61,14 @@
                     1,
                     'rgb(178,24,43)'
                 ],
-            //just setting this arbitrary to 15 right now
-                'heatmap-radius': 10,
+           // adapted from my ubc filtering trees
+           'heatmap-radius': 
+             ['interpolate',
+              ['exponential', 2],
+              ['zoom'],
+              10, 5,
+              15, 160],
+           
                   
                 // Transition from heatmap to circle layer by zoom level
                 'heatmap-opacity': .75
@@ -78,7 +83,7 @@
           type: 'circle',
           source: 'collisions',
          'source-layer': 'collisions',
-         layout: {visibility: 'none'},
+         minzoom: 15,
          paint: {
            'circle-radius': 3,
           'circle-color': '#F0A15B', 
