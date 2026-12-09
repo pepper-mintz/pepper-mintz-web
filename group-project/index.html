@@ -40,12 +40,12 @@
   <!-- year range sliders from el2  -->
   <div id="year-control">
     <b> Year of Collision</b>
-    <div
+    <div>
     <label for="start-year-slider">From: <span id="start-year-label">2011</span></label>
     <input type="range" id="start-year-slider" min="2011" max="2025" value="2011" step="1">
     </div>
-    <div
-    <label for="end-year-slider">From: <span id="end-year-label">2011</span></label>
+    <div>
+    <label for="end-year-slider">To: <span id="end-year-label">2025</span></label>
     <input type="range" id="end-year-slider" min="2011" max="2025" value="2025" step="1">
     </div>
   </div>
@@ -73,7 +73,7 @@
           <b>Hour: </b>${collision.OCC_HOUR} <br>
           <b>Day: </b>${collision.OCC_DOW} <br>
           <b>Severity: </b>${collision.severity} <br>
-          <b>Modes: </b>${collision.OCC_modes}`);
+          <b>Modes: </b>${collision.modes}`);
       popup.addTo(map);
     }
       
@@ -89,6 +89,7 @@
          'type': 'heatmap',
          'source': 'collisions',
          'source-layer': 'collisions',
+         'maxzoom': 15,
          'paint': {
            // Increase the heatmap weight based on frequency and property magnitude
            'heatmap-weight': 1,
