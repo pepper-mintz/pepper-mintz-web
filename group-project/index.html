@@ -21,19 +21,69 @@
     border-radius: 8px;
     font: 13px sans-serif;
   }
-    #start-year-slider {
-      display: block;
-      width: 250px;
-      margin-top: 12px;
-      margin-bottom: 12px;
-}
-    #end-year-slider {
-      display: block;
-      width: 250px;
-      margin-top: 12px;
-      margin-bottom: 12px;
-}
-</style>
+    /* dual end slider ddapted from EL2 and https://devncoffee.com/dual-range-slider-html-css/ */
+    /* they call theirs as a class .drange, mine is an ID so i use #year-slider-bin */
+    /* part A stack range sliders */
+    #year-slider-bin {
+      position: relative;
+    }
+    #year-slider-bin input[type="range"] {
+      position: absolute;
+      width: 100%;
+      pointer-events: none
+    }
+    #year-slider-bin input[type=range]::-webkit-slider-thumb {
+      pointer-events: all;
+    }
+    #year-slider-bin input[type=range]::-moz-range-thumb {
+      pointer-events: all;
+    }
+    /* part B wrapper for sliders and dimensions */
+    #year-slider-bin {
+      display: flex; align-items: center;
+      max-width: 250px; height: 50px;
+      margin: 10px 10px 20px 10px;
+    }
+    /* part C hiding default slider styling */
+    #year-slider-bin input[type=range] {
+      appearance: none;
+      background: none;
+    }
+    #year-slider-bin input[type=range]::-webkit-slider-thumb {
+      appearance: none;
+    }
+    /* part D custom thumbs */
+    #year-slider-bin input[type=range]::-webkit-slider-thumb {
+      width: 20px; height: 20px;
+      border: 0; border-radius: 50%;
+      background: #be1e1e;
+      cursor: pointer;
+    }
+    #year-slider-bin input[type=range]::-moz-range-thumb {
+      width: 20px; height: 20px;
+      border: 0; border-radius: 50%;
+      background: #be1e1e;  
+      cursor: pointer;
+    }
+    /* part E first slider track */
+    #year-slider-bin input[type=range]:first-child::-webkit-slider-runnable-track {
+      background: #3e3e3e
+    }
+    #year-slider-bin input[type=range]:first-child::-moz-range-track {
+      background: #3e3e3e;
+    }
+    
+    /* part f resizing track */
+    /* (20px - 6px) / 2 = 7 px */
+    #year-slider-bin input[type=range]::-webkit-slider-runnable-track {
+      height: 6px;
+    }
+    #year-slider-bin input[type=range]::-moz-range-track {
+      height: 6px;
+    }
+    #year-slider-bin input[type=range]::-webkit-slider-thumb {
+      margin-top: -7px;
+    }
 </head>
 <body>
   <div id="map"></div>
@@ -41,12 +91,13 @@
   <div id="year-control">
     <b> Year of Collision</b>
     <div>
-    <label for="start-year-slider">From: <span id="start-year-label">2011</span></label>
-    <input type="range" id="start-year-slider" min="2011" max="2025" value="2011" step="1">
+      <span id="start-year-label">2011</span>
+      <span id="end-year-label">2025</span>
     </div>
-    <div>
-    <label for="end-year-slider">To: <span id="end-year-label">2025</span></label>
-    <input type="range" id="end-year-slider" min="2011" max="2025" value="2025" step="1">
+
+    <div id="year-slider-bin">
+      <input type="range" id="start-year-slider" min="2011" max="2025" value="2011" step="1">
+      <input type="range" id="end-year-slider" min="2011" max="2025" value="2025" step="1">
     </div>
   </div>
   <script>
