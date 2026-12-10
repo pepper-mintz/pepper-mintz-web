@@ -41,7 +41,7 @@
     /* part B wrapper for sliders and dimensions */
     #year-slider-bin {
       display: flex; align-items: center;
-      max-width: 250px; height: 50px;
+      width: 350px; height: 50px;
       margin: 10px 10px 20px 10px;
     }
     /* part C hiding default slider styling */
@@ -93,7 +93,7 @@
   <div id="year-control">
     <b> Year of Collision</b>
     <div>
-      <span id="start-year-label">2011</span>
+      <span id="start-year-label">2011</span> - 
       <span id="end-year-label">2025</span>
     </div>
 
@@ -198,7 +198,57 @@
            'circle-opacity': .7}});
        //click listener from filtering maplibre
        map.on('click', 'collision-pointdata', onEachCollision);
-         
+
+       //from El2 sliders
+       const start_slider = document.getElementById('start-year-slider');
+       const start_label = document.getElementById('start-year-label');
+       const end_slider = document.getElementById('end-year-slider');
+       const end_label = document.getElementById('end-year-label');
+
+       //from EL2 as well (updateVisiility)
+       function updateYears() {
+         const start_year = Number(start_slider.value);
+         const end_year = Number(end_slider.value);
+
+         start_label.textContent = start_year;
+         end_label.textContent = end_year;
+
+         //i filtered layers to stay synchronized with sliders in EL2, but that was for exact matches (7 pm slider filtesr for 7pm data
+         //but now we want a range of years, so we need two condidtions satisfied at the same time
+         //so we call for the data we want in a range of years using all to make both cases have to be true
+         const year_filter = [
+           'all',
+           ['>=', ['get', 'OCC_YEAR'], start_year],
+           ['<=', ['get', 'OCC_YEAR'], end_year]
+           ];
+         //apply the filter to both the heatmap layer and the point data
+         map.setFilter('collision-heatmap', year_filter);
+         map.setFilter('collision-pointdata', year_filter);
+       }
+
+      
+       //this part is tricky, i have to restrict the thumbs so the end year stays locked above start. 
+       //in EL2 i had an event listener but now im adding conditionals to prevent the sliders from crossing. 
+       //so now ill add 2 event listeners with conditionals fro each thumb
+       //line 215 if you want to reference
+       start_slider.addEventListener('input', function() {
+         //is start date greater than and year? that should not happen. 
+         if (Number(start_slider.value) > Number(end_slider.value)) {
+           //force start slider equal to end slider
+           start_slider.value = end_slider.value;}
+         //then update the years constants after we check and correct
+         updateYears()
+       });
+       end_slider.addEventListener('input', function() {
+         //is end year less than than start year? that should not happen. 
+         if (Number(end_slider.value) < Number(start_slider.value)) {
+           //force end slider equal to start slider
+           end_slider.value = start_slider.value;}
+         //then update the years constants after we check and correct
+         updateYears()
+       });
+
+       updateYears();
      }); // close map.on
    
   </script>
