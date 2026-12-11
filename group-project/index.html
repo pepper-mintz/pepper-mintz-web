@@ -270,6 +270,7 @@
     
     function onEachCollision(e) {
       //i originally just had features[0] be what showed on teh popup but now i want to index it so that they can see whatever collision they want up close. 
+      const records = e.features;
       let record_index = 0;
       // popup info from filtering maplibre
       const popup = new maplibregl.Popup();
@@ -278,7 +279,7 @@
       // for popup to display the selected record
       function displayRecord() {
         //make the selected collision whichever number in the index is selected
-        const collision = e.features[record_index].properties;
+        const collision = records[record_index].properties;
       //hour formatting from El2
       const hour = Number(collision.OCC_HOUR);
       let displayHour 
@@ -320,11 +321,11 @@
         // this gives us the length of how many features are at a location
         // hr is a line break
         //record index + 1 because js starts from 0, but length shows the total number so no need to correct that
-        `<h1>${e.features.length}</h1>
+        `<h1>${records.length}</h1>
         <b>Nearby collision records</b><br>
         Matching current filters at selected location.
         <hr>
-        <b>Record ${record_index + 1} of ${e.features.length}</b><br>
+        <b>Record ${record_index + 1} of ${records.length}</b><br>
         <button id="previous-record">Previous</button>
         <button id="next-record">Next</button><br>
         <b>Year: </b>${collision.OCC_YEAR} <br>
@@ -351,7 +352,7 @@
         next_button.addEventListener('click', function() {
           console.log('next button clicked');
           //if there is a next record available (one less than total length)
-          if (record_index < e.features.length - 1) {
+          if (record_index < records.length - 1) {
             record_index = record_index + 1;
             console.log(record_index);
             displayRecord();
@@ -362,7 +363,7 @@
         if (record_index === 0) {
           previous_button.disabled = true;
         }
-        if (record_index === e.features.length - 1) {
+        if (record_index === records.length - 1) {
           next_button.disabled = true;
         }
       } //close displayRecord
