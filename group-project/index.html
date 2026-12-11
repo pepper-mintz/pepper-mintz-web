@@ -85,6 +85,11 @@
     #year-slider-bin input[type=range]::-webkit-slider-thumb {
       margin-top: -7px;
     }
+    /* intensity slider adapted from el2 */
+    #intensity-slider {
+      display: block;
+      width: 350px;
+      margin-top: 12px;}
   </style>
 </head>
 <body>
@@ -143,7 +148,16 @@
           Hit-and-run Only
         </label>
       </div>
+    <!--heatmap intensity slider (slider tech is from EL2)-->
+    <!-- this just changes the intensity of the heatmaps clustering. because the filtering capabilities are so large,  -->
+    <!-- you can be looking at vastyle different quantities of data, so a static intensity factor isnt particularly useful. -->
+    <div id="intensity-control">
+      <label for="intensity-slider">Heatmap Intensity: <span id="intensity-label">0.1</span></label> 
+      <input type="range" id="intensity-slider" min="0.01" max="1" value="0.1" step="0.01">
+    </div>
+    <button id="reset-button"> Reset Filters</button>
   </div>
+    
   <script>
     //this is just pasted from the maplibre PMtiles source and protocol document
     const protocol = new pmtiles.Protocol();
@@ -213,7 +227,7 @@
            'heatmap-weight': 1,
            //from what i understand theyre using magnitude to weight the contribution of each earthquake. 
            //we just wnat collisionf frequency so every collision counts the same. subject to change.
-           'heatmap-intensity': .25
+           'heatmap-intensity': 0.1
            ,
            // Color ramp for heatmap.  Domain is 0 (low) to 1 (high).
            // Begin color ramp at 0-stop with a 0-transparency color
@@ -279,6 +293,10 @@
        const pedestrian_cb = document.getElementById('pedestrian-cb');
 
        const ftr_cb = document.getElementById('ftr-cb');
+       const intensity_slider = document.getElementById('intensity-slider');
+       const intensity_label = document.getElementById('intensity-label');
+
+       const reset_button = document.getElementById('reset-button');
 
 
        //from EL2 as well (updateVisiility)
@@ -340,6 +358,27 @@
          map.setFilter('collision-heatmap', combined_filter);
          map.setFilter('collision-pointdata', combined_filter);
        }
+       // reset button adapted from filtering maplibre
+       function resetFilters() {
+         start_slider.value = 2014;
+         end_slider.value = 2025;
+
+         noninjury_cb.checked = true;
+         injury_cb.checked = true;
+         fatal_cb.checked = true;
+
+         motorcycle_cb.checked = false;
+         bicycle_cb.checked = false;
+         pedestrian_cb.checked = false;
+
+         ftr_cb.checked = false;
+
+         intensity_slider.value = 0.1;
+         intensity_label.textContent = 0.1
+         map.setPaintProperty('collision-heatmap', 'heatmap-intensity', 0.1);
+
+         updateFilters();
+       }
 
       
        //this part is tricky, i have to restrict the thumbs so the end year stays locked above start. 
@@ -387,6 +426,15 @@
        ftr_cb.addEventListener('change', function(){
          updateFilters()
        });
+
+       // setpaintproperty and slider event listener from filtering maplibre adn EL2 respectively
+       intensity_slider.addEventListener('input', function(){
+         const intensity = Number(intensity_slider.value);
+         intensity_label.textContent = intensity;
+         map.setPaintProperty('collision-heatmap', 'heatmap-intensity', intensity);
+       });
+
+       reset_button.addEventListener('click', resetFilters);
 
        updateFilters();
      }); // close map.on
