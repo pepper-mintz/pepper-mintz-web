@@ -93,14 +93,56 @@
   <div id="year-control">
     <b> Year of Collision</b>
     <div>
-      <span id="start-year-label">2011</span> - 
+      <span id="start-year-label">2014</span> - 
       <span id="end-year-label">2025</span>
     </div>
 
     <div id="year-slider-bin">
-      <input type="range" id="start-year-slider" min="2011" max="2025" value="2011" step="1">
-      <input type="range" id="end-year-slider" min="2011" max="2025" value="2025" step="1">
+      <input type="range" id="start-year-slider" min="2014" max="2025" value="2014" step="1">
+      <input type="range" id="end-year-slider" min="2014" max="2025" value="2025" step="1">
     </div>
+    <!-- filtering checkboxes adapted from EL2 -->
+    <!-- starting with severity filtering -->
+    <div id="severity-control">
+      <b>Collision Severity</b><br>
+      <label>
+        <input type="checkbox" id="noninjury-cb" checked>
+        No recorded injury or fatality
+      </label><br>
+      <label>
+        <input type="checkbox" id="injury-cb" checked>
+        Injury
+      </label><br>
+      <label>
+        <input type="checkbox" id="fatal-cb" checked>
+        Fatal
+      </label>
+    </div>
+    <!-- now for road user controls (this just filters for general involvement, not specific interactions -->
+    <div id="roaduser-control">
+      <b>Road User Involvement</b><br>
+      <label>
+        <input type="checkbox" id="motorcycle-cb">
+        Motorcycle
+      </label><br>
+      <label>
+        <input type="checkbox" id="bicycle-cb">
+        Bicycle
+      </label><br>
+      <label>
+        <input type="checkbox" id="pedestrian-cb">
+        Pedestrian
+      </label><br>
+      <div>Leave unchecked to include all road users.</div><br>
+    </div>
+      <!-- additional filter for hit and runs -->
+      <div id="ftr-control">
+        <b>Additional</b>
+        <label>
+          <input type="checkbox" id="ftr-cb">
+          Hit-and-run Only
+        </label>
+      </div>
   </div>
   <script>
     //this is just pasted from the maplibre PMtiles source and protocol document
@@ -116,17 +158,40 @@
     //onEachCollision adapted from onEachTree from filtering maplibre. setHTML from EL1
     
     function onEachCollision(e) {
-        // tree holds that feature's attributes, such as TAXA.
-        const collision = e.features[0].properties;
-        // Does this tree have a TAXA (its scientific name)? If it does not, no popup opens.
+      const collision = e.features[0].properties;
+      //i turned severity and other categories into numbers, 0 is no injury, 1 is injury, 2 is fatality. on others, No is 0 and Yes is 1
+      let severity_label = "No recorded injury/fatality";
+      let ftr_label = "No";
+      let motorcycle_label = "No";
+      let bicycle_label = "No";
+      let pedestrian_label = "No";
+
+      if (collision.severity == 1) {
+        severity_label = "Injury";}
+      if (collision.severity == 2) {
+        severity_label = "Fatal";}
+      if (collision.ftr == 1) {
+        ftr_label = "Yes";}
+      if (collision.motorcycle == 1) {
+        motorcycle_label = "Yes";}
+      if (collision.bicycle == 1) {
+        bicycle_label = "Yes";}
+      if (collision.pedestrian == 1) {
+        pedestrian_label = "Yes";}
+
+      
       const popup = new maplibregl.Popup();
       popup.setLngLat(e.lngLat);
+      // for the popup categories, some ar ejust pulled from teh code but the yes/no ones figured to just create the classes in JS
       popup.setHTML(
         `<b>Year: </b>${collision.OCC_YEAR} <br>
           <b>Hour: </b>${collision.OCC_HOUR} <br>
           <b>Day: </b>${collision.OCC_DOW} <br>
-          <b>Severity: </b>${collision.severity} <br>
-          <b>Modes: </b>${collision.modes}`);
+          <b>Severity: </b>${severity_label} <br>
+          <b>Hit-and-run: </b>${ftr_label} <br>
+          <b>Motorcycle involved: </b>${motorcycle_label} <br>
+          <b>Bicycle involved: </b>${bicycle_label} <br>
+          <b>Pedestrian involved: </b>${pedestrian_label}`);
       popup.addTo(map);
     }
       
@@ -204,9 +269,19 @@
        const start_label = document.getElementById('start-year-label');
        const end_slider = document.getElementById('end-year-slider');
        const end_label = document.getElementById('end-year-label');
+       const noninjury_cb = document.getElementById('noninjury-cb');
+       const injury_cb = document.getElementById('injury-cb');
+       const fatal_cb = document.getElementById('fatal-cb');
+
+       const motorcycle_cb = document.getElementById('motorcycle-cb');
+       const bicycle_cb = document.getElementById('bicycle-cb');
+       const pedestrian_cb = document.getElementById('pedestrian-cb');
+
+       const ftr_cb = document.getElementById('ftr-cb');
+
 
        //from EL2 as well (updateVisiility)
-       function updateYears() {
+       function updateFilters() {
          const start_year = Number(start_slider.value);
          const end_year = Number(end_slider.value);
 
@@ -221,9 +296,48 @@
            ['>=', ['get', 'OCC_YEAR'], start_year],
            ['<=', ['get', 'OCC_YEAR'], end_year]
            ];
+         
+         const severity_filter = [
+           //i did this in filtering maplibre, this tiem im just using booleans instead of colours
+           'match',
+           ['get', 'severity'],
+           0, noninjury_cb.checked,
+           1, injury_cb.checked,
+           2, fatal_cb.checked,
+           // false is the fallback so it would exclude that missing data from the map. 
+           // i dont think that should happen but its a failsafe
+           false];
+
+         //road user filter can involve multiple groups at once, so we use 'or' which is || in js. 
+         //we also want it to start with all collisiosn so i initalize to true
+         //the all and any components r from filtering maplibre (150-175ish and 215-225ish)
+         let roaduser_filter = true;
+
+         if (motorcycle_cb.checked || bicycle_cb.checked || pedestrian_cb.checked) {
+           roaduser_filter = [
+             'any',
+             ['all', motorcycle_cb.checked, ['==', ['get', 'motorcycle'], 1]],
+             ['all', bicycle_cb.checked, ['==', ['get', 'bicycle'], 1]],
+             ['all', pedestrian_cb.checked, ['==', ['get', 'pedestrian'], 1]]];
+         }
+
+         // hit and run filter easiest of them all
+         let ftr_filter = true;
+         if (ftr_cb.checked) {
+           ftr_filter = ['==', ['get', 'ftr'], 1];
+         }
+
+         //then we have to combile all our filters using an 'all' statement
+         const combined_filter = [
+           'all',
+           year_filter,
+           severity_filter,
+           roaduser_filter,
+           ftr_filter];
+           
          //apply the filter to both the heatmap layer and the point data
-         map.setFilter('collision-heatmap', year_filter);
-         map.setFilter('collision-pointdata', year_filter);
+         map.setFilter('collision-heatmap', combined_filter);
+         map.setFilter('collision-pointdata', combined_filter);
        }
 
       
@@ -237,7 +351,7 @@
            //force start slider equal to end slider
            start_slider.value = end_slider.value;}
          //then update the years constants after we check and correct
-         updateYears()
+         updateFilters()
        });
        end_slider.addEventListener('input', function() {
          //is end year less than than start year? that should not happen. 
@@ -245,10 +359,35 @@
            //force end slider equal to start slider
            end_slider.value = start_slider.value;}
          //then update the years constants after we check and correct
-         updateYears()
+         updateFilters()
        });
 
-       updateYears();
+       // checkbox event listeners from EL2. these are repetitive. idk how to loop it though. its not that many
+       noninjury_cb.addEventListener('change', function(){
+         updateFilters()
+       });
+       injury_cb.addEventListener('change', function(){
+         updateFilters()
+       });
+       fatal_cb.addEventListener('change', function(){
+         updateFilters()
+       });
+
+       motorcycle_cb.addEventListener('change', function(){
+         updateFilters()
+       });
+       bicycle_cb.addEventListener('change', function(){
+         updateFilters()
+       });
+       pedestrian_cb.addEventListener('change', function(){
+         updateFilters()
+       });
+
+       ftr_cb.addEventListener('change', function(){
+         updateFilters()
+       });
+
+       updateFilters();
      }); // close map.on
    
   </script>
