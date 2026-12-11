@@ -266,108 +266,120 @@
       center: [-79.38, 43.70],
       zoom: 10
     });
-    //onEachCollision adapted from onEachTree from filtering maplibre. setHTML from EL1
     
+    
+    const popup = new maplibregl.Popup();
+    //onEachCollision adapted from onEachTree from filtering maplibre. setHTML from EL1
     function onEachCollision(e) {
       //i originally just had features[0] be what showed on teh popup but now i want to index it so that they can see whatever collision they want up close. 
       const records = e.features;
       let record_index = 0;
       // popup info from filtering maplibre
-      const popup = new maplibregl.Popup();
       popup.setLngLat(e.lngLat);
 
       // for popup to display the selected record
       function displayRecord() {
         //make the selected collision whichever number in the index is selected
         const collision = records[record_index].properties;
-      //hour formatting from El2
-      const hour = Number(collision.OCC_HOUR);
-      let displayHour 
-      //regular, non-military humans dont read time as 0, 1, 2, etc. so im creating a variable to dispaly time nicely. 
-      //rather 12:00 AM. there are 2 cases where we'll have 12:00 so we need to diferentiate. using === as a strict match to double verify the Number function prev
-      //for pm (13, 14, etc) we need to subtract 12 to get 1, 2, etc.
-      if (hour === 0){
-        displayHour = '12:00 AM'}
-      else if (hour < 12){
-        displayHour = hour + ':00 AM'}
-      else if (hour === 12){
-        displayHour = '12:00 PM'}
-      else{
-        displayHour = (hour - 12) + ':00 PM'}
-      //i turned severity and other categories into numbers, 0 is no injury, 1 is injury, 2 is fatality. on others, No is 0 and Yes is 1
-      let severity_label = "No recorded injury/fatality";
-      let ftr_label = "No";
-      let motorcycle_label = "No";
-      let bicycle_label = "No";
-      let pedestrian_label = "No";
+        const date = collision.OCC_DATE.split(' ')[0];
+        //we learned split in class and im familiar with this from cpsc103
+        //the first split separates calendar date from its timestamp
 
-      if (collision.severity == 1) {
-        severity_label = "Injury";}
-      if (collision.severity == 2) {
-        severity_label = "Fatal";}
-      if (collision.ftr == 1) {
-        ftr_label = "Yes";}
-      if (collision.motorcycle == 1) {
-        motorcycle_label = "Yes";}
-      if (collision.bicycle == 1) {
-        bicycle_label = "Yes";}
-      if (collision.pedestrian == 1) {
-        pedestrian_label = "Yes";}
+        //now i separate month, day, and year at their forward slashes. month is first so its 0, so on 
+        const date_segments = date.split('/');
 
-      
-      
-      // for the popup categories, some ar ejust pulled from teh code but the yes/no ones figured to just create the classes in JS
-      popup.setHTML(
-        // this gives us the length of how many features are at a location
-        // hr is a line break
-        //record index + 1 because js starts from 0, but length shows the total number so no need to correct that
-        `<h1>${records.length}</h1>
-        <b>Nearby collision records</b><br>
-        Matching current filters at selected location.
-        <hr>
-        <b>Record ${record_index + 1} of ${records.length}</b><br>
-        <button id="previous-record">Previous</button>
-        <button id="next-record">Next</button><br>
-        <b>Date: </b>${collision.OCC_DATE}<br>
-        <b>Year: </b>${collision.OCC_YEAR} <br>
-        <b>Hour: </b>${displayHour} <br>
-        <b>Day: </b>${collision.OCC_DOW} <br>
-        <b>Severity: </b>${severity_label} <br>
-        <b>Hit-and-run: </b>${ftr_label} <br>
-        <b>Motorcycle involved: </b>${motorcycle_label} <br>
-        <b>Bicycle involved: </b>${bicycle_label} <br>
-        <b>Pedestrian involved: </b>${pedestrian_label}`);
+        const month = Number(date_segments[0]);
+        const day = Number(date_segments[1]);
+        const year = Number(date_segments[2]);
 
-        //button event listeners from filtering maplibre
-        //this are to switch the displayed record on the popups
-        const previous_button = document.getElementById('previous-record');
-        const next_button = document.getElementById('next-record');
-
-        previous_button.addEventListener('click', function() {
-          //if there is a previous record available
-          if (record_index > 0) {
-            record_index = record_index - 1;
-            displayRecord();
+        //to turn a number of month into a string i can index an array of strings to assign. 
+        const month_string = [
+          'January', 'February', 'March', 'April', 'May', 'June', 
+          'July', 'August', 'September', 'October', 'November', 'December'];
+        const month_name = month_string[month - 1];
+        //month-1 because month number in dataset starts at 1, but js index starts at 0. 
+        //hour formatting from El2
+        const hour = Number(collision.OCC_HOUR);
+        let displayHour 
+        //regular, non-military humans dont read time as 0, 1, 2, etc. so im creating a variable to dispaly time nicely. 
+        //rather 12:00 AM. there are 2 cases where we'll have 12:00 so we need to diferentiate. using === as a strict match to double verify the Number function prev
+        //for pm (13, 14, etc) we need to subtract 12 to get 1, 2, etc.
+        if (hour === 0){
+          displayHour = '12:00 AM'}
+        else if (hour < 12){
+          displayHour = hour + ':00 AM'}
+        else if (hour === 12){
+          displayHour = '12:00 PM'}
+        else{
+          displayHour = (hour - 12) + ':00 PM'}
+        //i turned severity and other categories into numbers, 0 is no injury, 1 is injury, 2 is fatality. on others, No is 0 and Yes is 1
+        let severity_label = "No recorded injury/fatality";
+        let ftr_label = "No";
+        let motorcycle_label = "No";
+        let bicycle_label = "No";
+        let pedestrian_label = "No";
+        if (collision.severity == 1) {
+          severity_label = "Injury";}
+        if (collision.severity == 2) {
+          severity_label = "Fatal";}
+        if (collision.ftr == 1) {
+          ftr_label = "Yes";}
+        if (collision.motorcycle == 1) {
+          motorcycle_label = "Yes";}
+        if (collision.bicycle == 1) {
+          bicycle_label = "Yes";}
+        if (collision.pedestrian == 1) {
+          pedestrian_label = "Yes";}
+        
+        // for the popup categories, some ar ejust pulled from teh code but the yes/no ones figured to just create the classes in JS
+        popup.setHTML(
+          // this gives us the length of how many features are at a location
+          // hr is a line break
+          //record index + 1 because js starts from 0, but length shows the total number so no need to correct that
+          //the date formatting is from const collision above, formatted to read nicely on the popup
+          `<h1>${records.length}</h1>
+          <b>Nearby collision records</b><br>
+          Matching current filters at selected location.
+          <hr>
+          <b>Record ${record_index + 1} of ${records.length}</b><br>
+          <button id="previous-record">Previous</button>
+          <button id="next-record">Next</button><br>
+          <b>${collision.OCC_DOW}, ${month_name} ${day}, ${year}</b><br>
+          <b>${displayHour}</b><br>
+          <b>Severity: </b>${severity_label} <br>
+          <b>Hit-and-run: </b>${ftr_label} <br>
+          <b>Motorcycle involved: </b>${motorcycle_label} <br>
+          <b>Bicycle involved: </b>${bicycle_label} <br>
+          <b>Pedestrian involved: </b>${pedestrian_label}`);
+  
+          //button event listeners from filtering maplibre
+          //this are to switch the displayed record on the popups
+          const previous_button = document.getElementById('previous-record');
+          const next_button = document.getElementById('next-record');
+  
+          previous_button.addEventListener('click', function() {
+            //if there is a previous record available
+            if (record_index > 0) {
+              record_index = record_index - 1;
+              displayRecord();
+            }
+          });
+          next_button.addEventListener('click', function() {
+            //if there is a next record available (one less than total length)
+            if (record_index < records.length - 1) {
+              record_index = record_index + 1;
+              displayRecord();
+            }
+          });
+          //disable buttons when there are no next or previous records available
+          //adated from my el2 checkbox disabling
+          if (record_index === 0) {
+            previous_button.disabled = true;
           }
-        });
-        next_button.addEventListener('click', function() {
-          console.log('next button clicked');
-          //if there is a next record available (one less than total length)
-          if (record_index < records.length - 1) {
-            record_index = record_index + 1;
-            console.log(record_index);
-            displayRecord();
+          if (record_index === records.length - 1) {
+            next_button.disabled = true;
           }
-        });
-        //disable buttons when there are no next or previous records available
-        //adated from my el2 checkbox disabling
-        if (record_index === 0) {
-          previous_button.disabled = true;
-        }
-        if (record_index === records.length - 1) {
-          next_button.disabled = true;
-        }
-      } //close displayRecord
+        } //close displayRecord
         
 
       popup.addTo(map);
