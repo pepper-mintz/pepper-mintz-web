@@ -272,7 +272,7 @@
       //i originally just had features[0] be what showed on teh popup but now i want to index it so that they can see whatever collision they want up close. 
       let record_index = 0;
       // popup info from filtering maplibre
-      const popup = new maplibregl.Popup()
+      const popup = new maplibregl.Popup();
       popup.setLngLat(e.lngLat);
 
       // for popup to display the selected record
@@ -349,9 +349,11 @@
           }
         });
         next_button.addEventListener('click', function() {
+          console.log('next button clicked');
           //if there is a next record available (one less than total length)
           if (record_index < e.features.length - 1) {
             record_index = record_index + 1;
+            console.log(record_index);
             displayRecord();
           }
         });
@@ -434,7 +436,7 @@
          'source-layer': 'collisions',
          minzoom: 15,
          paint: {
-           'circle-radius': 3,
+           'circle-radius': 5,
           'circle-color': '#F0A15B', 
            'circle-opacity': .7}});
        //click listener from filtering maplibre
