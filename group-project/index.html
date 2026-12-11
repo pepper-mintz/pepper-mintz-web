@@ -259,7 +259,7 @@
     //this is just pasted from the maplibre PMtiles source and protocol document
     const protocol = new pmtiles.Protocol();
     maplibregl.addProtocol('pmtiles', protocol.tile);
-    const PMTILES_URL = 'https://pepper-mintz.github.io/pepper-mintz-web/group-project/toronto_collisions_v4.pmtiles';
+    const PMTILES_URL = 'https://pepper-mintz.github.io/pepper-mintz-web/group-project/toronto_collisions_v5.pmtiles';
     const map = new maplibregl.Map({
       container: 'map',
       style: 'https://tiles.openfreemap.org/styles/fiord',
@@ -328,14 +328,15 @@
         <b>Record ${record_index + 1} of ${records.length}</b><br>
         <button id="previous-record">Previous</button>
         <button id="next-record">Next</button><br>
+        <b>Date: </b>${collision.OCC_DATE}<br>
         <b>Year: </b>${collision.OCC_YEAR} <br>
         <b>Hour: </b>${displayHour} <br>
-          <b>Day: </b>${collision.OCC_DOW} <br>
-          <b>Severity: </b>${severity_label} <br>
-          <b>Hit-and-run: </b>${ftr_label} <br>
-          <b>Motorcycle involved: </b>${motorcycle_label} <br>
-          <b>Bicycle involved: </b>${bicycle_label} <br>
-          <b>Pedestrian involved: </b>${pedestrian_label}`);
+        <b>Day: </b>${collision.OCC_DOW} <br>
+        <b>Severity: </b>${severity_label} <br>
+        <b>Hit-and-run: </b>${ftr_label} <br>
+        <b>Motorcycle involved: </b>${motorcycle_label} <br>
+        <b>Bicycle involved: </b>${bicycle_label} <br>
+        <b>Pedestrian involved: </b>${pedestrian_label}`);
 
         //button event listeners from filtering maplibre
         //this are to switch the displayed record on the popups
